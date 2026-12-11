@@ -80,7 +80,9 @@ interface StoreData {
 }
 
 const PORT = Number(process.env.PORT) || 3000;
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'ngo-store.json');
 
 // Session signing secret in memory fallback if SESSION_SECRET is not set
@@ -453,6 +455,14 @@ async function startServer() {
   // ------------------------------------------------------------------
   // Public API Routes
   // ------------------------------------------------------------------
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({
+      status: 'ok',
+      service: 'Aurelia Global Relief',
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   app.get('/api/config/payments', (_req: Request, res: Response) => {
     res.json({
@@ -976,6 +986,10 @@ async function startServer() {
     res.json({ success: true });
   });
 
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // ------------------------------------------------------------------
   // Vite Middleware (Dev) or Static Assets (Production)
   // ------------------------------------------------------------------
@@ -989,7 +1003,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { dotfiles: 'ignore' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
