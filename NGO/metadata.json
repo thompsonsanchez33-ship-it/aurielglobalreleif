@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia Relief",
+  "description": "Global humanitarian foundation deploying direct financial aid, emergency medical missions, food security, and shelter in collaboration with WHO and UNO.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
